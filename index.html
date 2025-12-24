@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ALLSTAR RP Inventory</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link id="theme-link" rel="stylesheet" href="">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+
+<!-- ============================================================
+     GIVE RADIAL OVERLAY (ALLSTAR)
+     ============================================================ -->
+<div id="give-radial" class="give-radial hidden">
+    <div class="give-radial-center">
+        <div class="give-radial-title-wrap">
+            <span class="give-radial-title">GIVE</span>
+            <span class="give-radial-subtitle">Click a shard to give</span>
+        </div>
+        <button id="give-radial-close" class="radial-close-btn">✕</button>
+    </div>
+
+    <!-- Player shards injected by app.js -->
+    <div id="give-radial-options" class="give-radial-options"></div>
+</div>
+
+
+<!-- ============================================================ -->
+
+
+<div id="inventory-root" class="inv-root hidden">
+
+    <!-- Background layer -->
+    <div id="inv-bg-layer" class="inv-bg animated"></div>
+
+    <!-- Stickers layer (behind UI, above background) -->
+    <div id="stickers-layer"></div>
+
+    <div class="inv-main">
+
+        <!-- HEADER -->
+        <div class="inv-header">
+            <div class="inv-title">ALLSTAR RP INVENTORY</div>
+            <div class="inv-header-right">
+                <div class="inv-weight">
+                    <div class="inv-weight-bar">
+                        <div id="weight-fill" class="inv-weight-fill"></div>
+                    </div>
+                    <div id="weight-text" class="inv-weight-text">0 / 0</div>
+                </div>
+                <button id="btn-settings" class="inv-header-btn">EDIT</button>
+                <button id="btn-bgmode" class="inv-header-btn">BG</button>
+            </div>
+        </div>
+
+        <!-- BODY -->
+        <div class="inv-body">
+            <!-- GRID -->
+            <div class="inv-grid-wrap">
+                <div id="item-grid" class="inv-grid"></div>
+            </div>
+<!-- VICINITY GRID --> <div class="vicinity-grid-wrap"> <div id="vicinity-items" class="vicinity-grid"></div> </div>
+            <!-- RIGHT SIDE -->
+            <div class="inv-right">
+
+                <!-- Small item box -->
+                <div class="inv-item-card">
+                    <div id="card-name" class="inv-item-name">NO ITEM SELECTED</div>
+                    <div class="inv-item-iconbox">
+                        <img id="card-icon" src="" alt="">
+                    </div>
+                </div>
+
+                <!-- Vertical actions -->
+                <div class="inv-actions">
+                    <div class="inv-amount-wrap">
+                        <label for="amount-input">AMOUNT</label>
+                        <input id="amount-input" type="number" min="1" step="1" placeholder="Auto">
+                    </div>
+                    <button id="btn-use" class="inv-act-btn">USE</button>
+                    <button id="btn-give" class="inv-act-btn">GIVE</button>
+                    <button id="btn-drop" class="inv-act-btn">DROP</button>
+                    <button id="btn-vicinity" class="inv-act-btn">VICINITY</button>
+                    <button id="btn-info" class="inv-act-btn">INFO</button>
+                    <button id="btn-preview" class="inv-act-btn">INSPECT</button>
+                    <button id="btn-stickers" class="inv-act-btn">STICKERS</button>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="inv-footer"></div>
+    </div>
+
+    <!-- EDIT/SETTINGS POPOVER -->
+    <div id="settings-popover" class="settings-pop hidden">
+        <div class="settings-row">
+            <label><input type="checkbox" id="set-sfx" checked> Enable sounds</label>
+        </div>
+        <div class="settings-row">
+            <label><input type="checkbox" id="set-bg-anim" checked> Animated background</label>
+        </div>
+        <div class="settings-row">
+            <label>Custom BG URL</label>
+            <input id="set-bg-url" type="text" placeholder="https://...">
+            <button id="set-bg-apply">Apply</button>
+            <button id="set-bg-clear">Clear</button>
+        </div>
+        <div class="settings-row">
+            <label>Custom theme CSS URL</label>
+            <input id="set-theme-url" type="text" placeholder="https://...">
+            <button id="set-theme-apply">Apply</button>
+            <button id="set-theme-clear">Clear</button>
+        </div>
+        <div class="settings-row">
+            <label>Inventory scale</label>
+            <input id="set-scale" type="range" min="0.4" max="1.4" step="0.05">
+        </div>
+        <div class="settings-row">
+            <small>Tip: drag the top bar to move the inventory.</small>
+        </div>
+    </div>
+
+</div>
+
+<!-- INFO MODAL -->
+<div id="info-modal" class="modal hidden">
+    <div class="modal-window">
+        <div class="modal-header">
+            <span id="info-title">ITEM INFO</span>
+        </div>
+        <div class="modal-body">
+            <div class="info-row">
+                <span class="info-label">Name:</span>
+                <span id="info-name" class="info-value"></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Description:</span>
+                <span id="info-desc" class="info-value"></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Rarity:</span>
+                <span id="info-rarity" class="info-value"></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Weight:</span>
+                <span id="info-weight" class="info-value"></span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Signature:</span>
+                <span id="info-signature" class="info-value"></span>
+            </div>
+            <div class="info-row info-block">
+                <span class="info-label">Provenance:</span>
+                <pre id="info-provenance" class="info-pre"></pre>
+            </div>
+            <div class="info-row info-block">
+                <span class="info-label">History:</span>
+                <pre id="info-history" class="info-pre"></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3D PREVIEW MODAL -->
+<div id="preview-modal" class="modal hidden">
+    <div class="modal-window preview-window">
+        <div class="modal-header">
+            <span id="preview-title">3D PREVIEW</span>
+            <button id="preview-close" class="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-body preview-body">
+            <canvas id="preview-canvas"></canvas>
+        </div>
+        <div class="modal-footer">
+            <span>Rotate with mouse, scroll to zoom, ESC to close</span>
+        </div>
+    </div>
+</div>
+
+<!-- STICKERS PANEL -->
+<div id="stickers-panel" class="stickers-panel hidden">
+    <div class="stickers-header">
+        <span>STICKERS</span>
+        <button id="stickers-close" class="modal-close-btn">✕</button>
+    </div>
+    <div class="stickers-body">
+        <div class="stickers-add-row">
+            <input id="sticker-url-input" type="text" placeholder="https://image.url/sticker.png">
+            <button id="sticker-add-btn">ADD</button>
+        </div>
+        <div id="stickers-list" class="stickers-list"></div>
+    </div>
+</div>
+
+<!-- RIGHT-CLICK CONTEXT MENU -->
+<div id="context-menu" class="context hidden">
+    <div class="ctx-option" data-action="use">Use</div>
+    <div class="ctx-option" data-action="give">Give</div>
+    <div class="ctx-option" data-action="drop">Drop</div>
+    <div class="ctx-option" data-action="info">Info</div>
+    <div class="ctx-option" data-action="inspect">Inspect</div>
+    <div class="ctx-option" data-action="unload">Unload Ammo</div>
+</div>
+
+<div id="item-toast-container" class="item-toast-container"></div>
+
+<!-- MMO HOTBAR (Z TOGGLE) -->
+<div id="hotbar" class="hotbar hidden">
+    <div class="hotbar-slot" data-slot="1">
+        <div class="hotbar-key">1</div>
+        <div class="hotbar-icon-wrap">
+            <img class="hotbar-icon" src="" alt="">
+        </div>
+    </div>
+    <div class="hotbar-slot" data-slot="2">
+        <div class="hotbar-key">2</div>
+        <div class="hotbar-icon-wrap">
+            <img class="hotbar-icon" src="" alt="">
+        </div>
+    </div>
+    <div class="hotbar-slot" data-slot="3">
+        <div class="hotbar-key">3</div>
+        <div class="hotbar-icon-wrap">
+            <img class="hotbar-icon" src="" alt="">
+        </div>
+    </div>
+    <div class="hotbar-slot" data-slot="4">
+        <div class="hotbar-key">4</div>
+        <div class="hotbar-icon-wrap">
+            <img class="hotbar-icon" src="" alt="">
+        </div>
+    </div>
+    <div class="hotbar-slot" data-slot="5">
+        <div class="hotbar-key">5</div>
+        <div class="hotbar-icon-wrap">
+            <img class="hotbar-icon" src="" alt="">
+        </div>
+    </div>
+    <div class="hotbar-slot" data-slot="6">
+        <div class="hotbar-key">6</div>
+        <div class="hotbar-icon-wrap">
+            <img class="hotbar-icon" src="" alt="">
+        </div>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
